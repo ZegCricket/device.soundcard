@@ -3,6 +3,7 @@
 #include "app_ios_and_regs.h"
 #include "app_funcs.h"
 #include "hwbp_core.h"
+#include "parallel_bus.h"
 
 /************************************************************************/
 /* Declare application registers                                        */
@@ -29,8 +30,53 @@ extern AppRegs app_regs;
 /************************************************************************/
 /* DIN0                                                                 */
 /************************************************************************/
+bool din0_previous_state = false;
+
 ISR(PORTB_INT0_vect, ISR_NAKED)
 {
+	bool din0 = read_DIN0 ? true : false;
+	
+	if (din0 != din0_previous_state)
+	{
+		din0_previous_state = din0;
+		
+		if (din0)
+		{
+			switch (app_regs.REG_DI0_CONF)
+			{
+				case GM_DI_SYNC:
+					app_regs.REG_DIGITAL_INPUTS |= B_DI0;
+					core_func_send_event(ADD_REG_DIGITAL_INPUTS, true);
+					break;
+				
+				case GM_DI_START_AND_STOP_SOUND:
+               par_cmd_start_sound(app_regs.REG_DI0_SOUND_INDEX, app_regs.REG_DI0_ATTNUATION_LEFT, app_regs.REG_DI0_ATTENUATION_RIGHT);
+					break;
+				case GM_DI_START_SOUND:
+					par_cmd_start_sound(app_regs.REG_DI0_SOUND_INDEX, app_regs.REG_DI0_ATTNUATION_LEFT, app_regs.REG_DI0_ATTENUATION_RIGHT);
+					break;
+				
+				case GM_DI_STOP:
+					par_cmd_stop();
+					break;
+			}
+		}
+		else
+		{
+			switch (app_regs.REG_DI0_CONF)
+			{
+				case GM_DI_SYNC:
+					app_regs.REG_DIGITAL_INPUTS &= ~B_DI0;				
+					core_func_send_event(ADD_REG_DIGITAL_INPUTS, true);
+					break;
+				
+				case GM_DI_START_AND_STOP_SOUND:
+					par_cmd_stop();
+					break;
+			}
+		}
+	}
+
    reti();
 }
 

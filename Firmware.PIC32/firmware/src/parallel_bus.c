@@ -86,6 +86,8 @@ int par_bus_check_if_command_is_available(void)
                 
                 if (cmd_stop[0] == cmd_stop[1])
                 {
+                    PAR_RECEIVE_LAST_BYTE_REPLY(false);
+
                     return command_received;
                 }
                 

@@ -9,6 +9,9 @@
 #include "uart1.h"
 #include "bpod_cmds.h"
 
+#include "structs.h"
+
+
 /************************************************************************/
 /* Declare application registers                                        */
 /************************************************************************/
@@ -60,6 +63,7 @@ void core_callback_catastrophic_error_detected(void)
 /* General definitions                                                  */
 /************************************************************************/
 // #define NBYTES 23
+countdown_t pulse_countdown;
 
 /************************************************************************/
 /* General used functions                                               */
@@ -196,7 +200,26 @@ void core_callback_device_to_speed(void) {}
 void core_callback_t_before_exec(void) {}
 void core_callback_t_after_exec(void) {}
 void core_callback_t_new_second(void) {}
-void core_callback_t_500us(void) {}
+
+void core_callback_t_500us(void) 
+{
+	if (pulse_countdown.do0 > 0)
+	    if (--pulse_countdown.do0 == 0)
+	    {
+    	    clr_DOUT0;
+	    }
+	if (pulse_countdown.do1 > 0)
+	    if (--pulse_countdown.do1 == 0)
+	    {
+    	    clr_DOUT1;
+	    }
+	if (pulse_countdown.do2 > 0)
+	    if (--pulse_countdown.do2 == 0)
+	    {
+    	    clr_DOUT2;
+	    }
+}
+
 void core_callback_t_1ms(void)
 {
    /* Read ADC0 */

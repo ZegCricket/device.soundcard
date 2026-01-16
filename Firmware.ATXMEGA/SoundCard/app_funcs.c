@@ -2,7 +2,9 @@
 #include "app_ios_and_regs.h"
 #include "hwbp_core.h"
 #include "parallel_bus.h"
+#include "structs.h"
 
+extern countdown_t pulse_countdown;
 
 /************************************************************************/
 /* Create pointers to functions                                         */
@@ -894,6 +896,11 @@ bool app_write_REG_RESERVED7(void *a)
 /************************************************************************/
 /* REG_DO_SET                                                           */
 /************************************************************************/
+
+#define start_DO0 do {set_DOUT0; if (app_regs.REG_DO0_CONF & GM_DO_DIG_AND_PULSE) pulse_countdown.do0 = app_regs.REG_DO0_PULSE + 1; } while(0)
+#define start_DO1 do {set_DOUT1; if (app_regs.REG_DO1_CONF & GM_DO_DIG_AND_PULSE) pulse_countdown.do1 = app_regs.REG_DO1_PULSE + 1; } while(0)
+#define start_DO2 do {set_DOUT2; if (app_regs.REG_DO2_CONF & GM_DO_DIG_AND_PULSE) pulse_countdown.do2 = app_regs.REG_DO2_PULSE + 1; } while(0)
+
 void app_read_REG_DO_SET(void)
 {
    app_regs.REG_DO_SET = 0;
@@ -902,9 +909,9 @@ bool app_write_REG_DO_SET(void *a)
 {
 	uint8_t reg = *((uint8_t*)a);
    
-   if (reg & B_DO0) set_DOUT0;
-   if (reg & B_DO1) set_DOUT1;
-   if (reg & B_DO1) set_DOUT1;
+   if (reg & B_DO0) start_DO0;
+   if (reg & B_DO1) start_DO1;
+   if (reg & B_DO2) start_DO2;
 
 	app_regs.REG_DO_SET = reg;
 	return true;
@@ -924,7 +931,7 @@ bool app_write_REG_DO_CLEAR(void *a)
 	
 	if (reg & B_DO0) clr_DOUT0;
 	if (reg & B_DO1) clr_DOUT1;
-	if (reg & B_DO1) clr_DOUT1;
+	if (reg & B_DO2) clr_DOUT2;
 
 	app_regs.REG_DO_CLEAR = reg;
 	return true;
@@ -944,7 +951,7 @@ bool app_write_REG_DO_TOGGLE(void *a)
 	
 	if (reg & B_DO0) tgl_DOUT0;
 	if (reg & B_DO1) tgl_DOUT1;
-	if (reg & B_DO1) tgl_DOUT1;
+	if (reg & B_DO2) tgl_DOUT2;
 
 	app_regs.REG_DO_TOGGLE = reg;
 	return true;

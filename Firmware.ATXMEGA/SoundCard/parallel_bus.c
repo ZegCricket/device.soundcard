@@ -117,6 +117,10 @@ void par_cmd_stop(void)
 
 bool par_cmd_stop_callback (void)
 {
+   // Measurements show that this timer equal to 476 us put all the real stops
+	// inside a interval of +/- 200 us
+	timer_type0_enable(&TCC0, TIMER_PRESCALER_DIV64, 476/2, INT_LEVEL_LOW);
+   
    send_last_byte(cmd_stop[CMD_STOP_LEN - 1]);
 }
 
