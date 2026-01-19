@@ -16,6 +16,7 @@ Interface/obj
 Firmware.PIC32/firmware/SoundCard.X/dist
 Firmware.PIC32/firmware/SoundCard.X/debug
 Firmware.PIC32/firmware/SoundCard.X/build
+Firmware.PIC32/firmware/SoundCard.X/.generated_files
 Bootloader.PIC32/firmware/Bootloader.PIC32.X/dist
 Bootloader.PIC32/firmware/Bootloader.PIC32.X/debug
 Bootloader.PIC32/firmware/Bootloader.PIC32.X/build

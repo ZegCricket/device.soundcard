@@ -1,3 +1,5 @@
+#include "hwbp_core.h"
+
 #include "parallel_bus.h"
 #include "app_ios_and_regs.h"
 
@@ -30,6 +32,7 @@ uint8_t cmd_start[CMD_START_LEN]                = {CMD_START, 0, 0, 0, 0, 0, 0};
 
 bool command_available = false;
 uint8_t command_to_send;
+extern AppRegs app_regs;
 
 #define send_byte(byte) PORTA_OUT = byte; \
                         set_CMD_WRITE; \
@@ -48,6 +51,7 @@ uint8_t command_to_send;
 /* CMD_LATCHED & SOUND_IS_ON                                            */
 /************************************************************************/
 uint8_t sound_index_on;
+extern uint16_t last_sound_triggered;
 
 ISR(PORTC_INT1_vect, ISR_NAKED)
 {
@@ -64,6 +68,7 @@ ISR(PORTC_INT1_vect, ISR_NAKED)
          {
             case CMD_START:
                par_cmd_start_sound_callback();
+               last_sound_triggered = 0;
                break;
                
             case CMD_STOP:

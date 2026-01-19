@@ -1007,7 +1007,8 @@ void APP_Tasks ( void )
                 break;
             
             case CMD_STOP:
-                par_bus_process_command_stop();
+                // par_bus_process_command_stop();
+                launch_sound_v3(31);
                 break;
         }
         

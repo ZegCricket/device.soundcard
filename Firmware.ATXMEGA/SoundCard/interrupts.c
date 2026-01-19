@@ -48,30 +48,36 @@ ISR(PORTB_INT0_vect, ISR_NAKED)
 					app_regs.REG_DIGITAL_INPUTS |= B_DI0;
 					core_func_send_event(ADD_REG_DIGITAL_INPUTS, true);
 					break;
-				
-				case GM_DI_START_AND_STOP_SOUND:
-               par_cmd_start_sound(app_regs.REG_DI0_SOUND_INDEX, app_regs.REG_DI0_ATTNUATION_LEFT, app_regs.REG_DI0_ATTENUATION_RIGHT);
-					break;
-				case GM_DI_START_SOUND:
+					
+					case GM_DI_START_AND_STOP_SOUND:
 					par_cmd_start_sound(app_regs.REG_DI0_SOUND_INDEX, app_regs.REG_DI0_ATTNUATION_LEFT, app_regs.REG_DI0_ATTENUATION_RIGHT);
+					app_regs.REG_DIGITAL_INPUTS |= B_DI0;
+					core_func_send_event(ADD_REG_DIGITAL_INPUTS, true);
 					break;
-				
-				case GM_DI_STOP:
+					case GM_DI_START_SOUND:
+					par_cmd_start_sound(app_regs.REG_DI0_SOUND_INDEX, app_regs.REG_DI0_ATTNUATION_LEFT, app_regs.REG_DI0_ATTENUATION_RIGHT);
+					app_regs.REG_DIGITAL_INPUTS |= B_DI0;
+					core_func_send_event(ADD_REG_DIGITAL_INPUTS, true);
+					break;
+					
+					case GM_DI_STOP:
 					par_cmd_stop();
 					break;
+				}
 			}
-		}
-		else
-		{
-			switch (app_regs.REG_DI0_CONF)
+			else
 			{
-				case GM_DI_SYNC:
+				switch (app_regs.REG_DI0_CONF)
+				{
+					case GM_DI_SYNC:
 					app_regs.REG_DIGITAL_INPUTS &= ~B_DI0;				
 					core_func_send_event(ADD_REG_DIGITAL_INPUTS, true);
 					break;
-				
-				case GM_DI_START_AND_STOP_SOUND:
+					
+					case GM_DI_START_AND_STOP_SOUND:
 					par_cmd_stop();
+					app_regs.REG_DIGITAL_INPUTS &= ~B_DI0;				
+					core_func_send_event(ADD_REG_DIGITAL_INPUTS, true);
 					break;
 			}
 		}
@@ -91,10 +97,10 @@ ISR(PORTD_INT0_vect, ISR_NAKED)
 /************************************************************************/
 /* DIN2                                                                 */
 /************************************************************************/
-ISR(PORTC_INT0_vect, ISR_NAKED)
-{
-   reti();
-}
+// ISR(PORTC_INT0_vect, ISR_NAKED)
+// {
+//    reti();
+// }
 
 /************************************************************************/
 /* PIC32_READY                                                          */
@@ -102,4 +108,12 @@ ISR(PORTC_INT0_vect, ISR_NAKED)
 ISR(PORTD_INT1_vect, ISR_NAKED)
 {   
    reti();
+}
+
+ISR(TCC0_OVF_vect, ISR_NAKED)
+{
+	// core_func_send_event(ADD_REG_STOP, true);
+	timer_type0_stop(&TCC0);
+
+	reti();
 }
