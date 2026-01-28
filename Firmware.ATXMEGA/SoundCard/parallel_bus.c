@@ -51,7 +51,6 @@ extern AppRegs app_regs;
 /* CMD_LATCHED & SOUND_IS_ON                                            */
 /************************************************************************/
 uint8_t sound_index_on;
-extern uint16_t last_sound_triggered;
 
 ISR(PORTC_INT1_vect, ISR_NAKED)
 {
@@ -68,7 +67,6 @@ ISR(PORTC_INT1_vect, ISR_NAKED)
          {
             case CMD_START:
                par_cmd_start_sound_callback();
-               last_sound_triggered = 0;
                break;
                
             case CMD_STOP:

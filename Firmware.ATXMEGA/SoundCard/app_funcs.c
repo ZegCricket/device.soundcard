@@ -131,28 +131,19 @@ bool (*app_func_wr_pointer[])(void*) = {
 /************************************************************************/
 /* REG_PLAY_SOUND_OR_FREQ                                               */
 /************************************************************************/
-uint16_t last_sound_triggered = 0;
-
 void app_read_REG_PLAY_SOUND_OR_FREQ(void) {}
 bool app_write_REG_PLAY_SOUND_OR_FREQ(void *a)
 {
 	uint16_t reg = *((uint16_t*)a);
    
-   	if (reg > 1)
+   	if (reg >= 2 && reg <= 31)
    	{
-      if (reg < 32)
-         par_cmd_start_sound(reg, app_regs.REG_ATTNUATION_LEFT, app_regs.REG_ATTENUATION_RIGHT);
-      else
-         ; // play tone
+       par_cmd_start_sound(reg, app_regs.REG_ATTNUATION_LEFT, app_regs.REG_ATTENUATION_RIGHT);
    	}      
    	else
       return false;
 
-	if (last_sound_triggered != 0)
-   		return false;
-
 	app_regs.REG_PLAY_SOUND_OR_FREQ = reg;
-	last_sound_triggered = reg;
 
 	return true;
 }
@@ -167,7 +158,6 @@ bool app_write_REG_STOP(void *a)
 	uint8_t reg = *((uint8_t*)a);
     
 	par_cmd_stop();
-	last_sound_triggered = 0;
 
 	app_regs.REG_STOP = reg;
 	return true;
